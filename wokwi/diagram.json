@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "author": "Clima Safra Digital Twin",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": -4.76,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_status",
+      "top": 34.8,
+      "left": 186.2,
+      "attrs": {
+        "color": "cyan",
+        "label": "TX/MQTT"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_status",
+      "top": 120,
+      "left": 144,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_alert",
+      "top": 130.8,
+      "left": 186.2,
+      "attrs": {
+        "color": "red",
+        "label": "CRITICO"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_alert",
+      "top": 206.4,
+      "left": 144,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+    ["esp:2", "r_status:1", "cyan", ["h48", "v0"]],
+    ["r_status:2", "led_status:A", "cyan", ["h0"]],
+    ["led_status:C", "esp:GND.2", "black", ["v28", "h-68"]],
+    ["esp:4", "r_alert:1", "red", ["h48", "v48"]],
+    ["r_alert:2", "led_alert:A", "red", ["h0"]],
+    ["led_alert:C", "esp:GND.3", "black", ["v28", "h-68"]]
+  ],
+  "dependencies": {}
+}

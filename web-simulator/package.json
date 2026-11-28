@@ -1,0 +1,21 @@
+{
+  "name": "climasafra-digital-twin-simulator",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Simulador 3D Web interativo do Gêmeo Digital da Mini Estação Meteorológica IoT (Clima Safra)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "mqtt": "^5.10.4",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

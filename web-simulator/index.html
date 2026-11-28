@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clima Safra — Gêmeo Digital 3D | Mini Estação Meteorológica IoT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- Viewport 3D Interativo -->
+      <section class="viewport-section">
+        <div id="viewport-3d" aria-label="Simulador 3D da Mini Estação Meteorológica IoT"></div>
+
+        <div class="hud-top">
+          <div class="brand-pill">
+            <span class="brand-dot"></span>
+            <div>
+              <div class="brand-title">Clima Safra • Digital Twin IoT</div>
+              <div class="brand-sub">Mini Estação Meteorológica ESP32 + MQTT em Tempo Real</div>
+            </div>
+          </div>
+
+          <div class="hud-live-chips">
+            <div class="hud-chip">
+              <span>Anemômetro</span>
+              <strong id="hud-wind-val">8.0 km/h</strong>
+            </div>
+            <div class="hud-chip">
+              <span>Pluviômetro</span>
+              <strong id="hud-rain-val">0.00 mm</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="camera-bar" role="group" aria-label="Atalhos de Câmera 3D">
+            <button type="button" class="cam-btn active" data-camera="overview">Vista Geral</button>
+            <button type="button" class="cam-btn" data-camera="enclosure">Interior ESP32</button>
+            <button type="button" class="cam-btn" data-camera="rain">Pluviômetro</button>
+            <button type="button" class="cam-btn" data-camera="anemometer">Anemômetro</button>
+          </div>
+
+          <div class="orbit-hint">Arraste para orbitar • Scroll para zoom • Botão direito para pan</div>
+        </div>
+      </section>
+
+      <!-- Painel Lateral de Controle & Telemetria -->
+      <aside class="sidebar">
+        <!-- 1. Conexão MQTT -->
+        <section class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title">Conexão MQTT (WSS)</h2>
+            <div id="mqtt-status-badge" class="status-badge" data-status="connecting">
+              <span class="status-dot"></span>
+              <span class="status-text">Conectando...</span>
+            </div>
+          </div>
+
+          <div class="station-row">
+            <input
+              id="station-id-input"
+              class="text-input"
+              type="text"
+              value="climasafra-01"
+              placeholder="ID da estação (ex: climasafra-01)"
+              aria-label="ID da estação MQTT"
+            />
+            <button id="apply-station-btn" type="button" class="btn btn-primary">Aplicar</button>
+            <button id="reconnect-btn" type="button" class="btn">Desconectar</button>
+          </div>
+
+          <div class="topics-box">
+            <div class="topic-line">
+              <span class="topic-tag">PUB (Estímulo)</span>
+              <span id="topic-in-label" class="topic-in">estacao/climasafra-01/sim/in</span>
+            </div>
+            <div class="topic-line">
+              <span class="topic-tag">SUB (ESP32)</span>
+              <span id="topic-out-label" class="topic-out">estacao/climasafra-01/sim/out</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Controles Ambientais -->
+        <section class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title">Estímulos Ambientais</h2>
+          </div>
+
+          <div class="presets-row">
+            <button type="button" class="preset-btn" data-preset="ideal">Janela Ideal</button>
+            <button type="button" class="preset-btn" data-preset="drift">Calor / Deriva</button>
+            <button type="button" class="preset-btn" data-preset="storm">Tempestade</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label class="slider-label" for="slider-temp">Temperatura do Ar</label>
+              <span id="val-temp" class="slider-val">26.5 °C</span>
+            </div>
+            <input id="slider-temp" type="range" min="-10" max="55" step="0.5" value="26.5" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label class="slider-label" for="slider-hum">Umidade Relativa</label>
+              <span id="val-hum" class="slider-val">60 %</span>
+            </div>
+            <input id="slider-hum" type="range" min="5" max="100" step="1" value="60" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label class="slider-label" for="slider-press">
+                Pressão Atmosférica
+                <button id="btn-pressure-drop" type="button" class="mini-action-btn" title="Simula queda barométrica brusca (-2.5 hPa)">
+                  -2.5 hPa
+                </button>
+              </label>
+              <span id="val-press" class="slider-val">1013.2 hPa</span>
+            </div>
+            <input id="slider-press" type="range" min="950" max="1050" step="0.1" value="1013.2" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label class="slider-label" for="slider-wind">Velocidade do Vento</label>
+              <span id="val-wind" class="slider-val">8.0 km/h</span>
+            </div>
+            <input id="slider-wind" type="range" min="0" max="80" step="0.5" value="8.0" />
+          </div>
+
+          <div class="rain-controls">
+            <div class="rain-btn-row">
+              <button id="btn-rain-pulse" type="button" class="btn btn-primary">
+                Simular Pulso de Chuva (+0.25 mm)
+              </button>
+              <button id="btn-rain-reset" type="button" class="btn" title="Zerar acumulado de precipitação">
+                Zerar
+              </button>
+            </div>
+            <div class="rain-footer">
+              <label class="toggle-label">
+                <input id="toggle-continuous-rain" type="checkbox" />
+                Chuva Contínua
+              </label>
+              <span id="local-rain-counter" class="rain-counter">0 pulsos (0.00 mm)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Telemetria Processada pelo ESP32 -->
+        <section class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title">Telemetria Processada (ESP32)</h2>
+            <span id="esp-last-sync" class="kpi-sub">Aguardando...</span>
+          </div>
+
+          <div id="esp-wait-notice" class="wait-notice">
+            Aguardando retorno do firmware Wokwi em <code>estacao/{id}/sim/out</code>. Inicie o
+            projeto no Wokwi com o mesmo <strong>ID da estação</strong> para visualizar o cálculo
+            real de <strong>Delta T (Stull)</strong> e alertas críticos.
+          </div>
+
+          <div id="esp-metrics-grid" class="esp-metrics-wrap hidden">
+            <div id="esp-alert-banner" class="alert-banner" data-critical="false">
+              <div id="esp-alert-title" class="alert-banner-title">Operação Normal</div>
+              <div id="esp-alert-list" class="alert-chips"></div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <span class="kpi-label">Delta T (Stull)</span>
+                <span id="esp-delta-t" class="kpi-value">--</span>
+                <span class="kpi-sub">Ideal: 2.0 – 8.0 °C</span>
+              </div>
+
+              <div class="kpi-box">
+                <span class="kpi-label">Pulverização</span>
+                <span id="esp-spray-status" class="kpi-pill pill-emerald">--</span>
+                <span id="esp-vpd-dew" class="kpi-sub">Td -- • VPD --</span>
+              </div>
+
+              <div class="kpi-box" style="grid-column: span 2">
+                <span class="kpi-label">Precipitação Acumulada (ESP32)</span>
+                <span id="esp-rain-mm" class="kpi-value">0.00 mm</span>
+              </div>
+            </div>
+
+            <details class="json-details" open>
+              <summary>
+                <span>Payload JSON (sim/out)</span>
+                <span>ESP32 → Web</span>
+              </summary>
+              <pre id="esp-json-pre">{}</pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- 4. Console de Logs em Tempo Real -->
+        <section class="panel-card">
+          <div class="card-header">
+            <h2 class="card-title">Console MQTT em Tempo Real</h2>
+            <button id="btn-clear-logs" type="button" class="btn btn-ghost">Limpar</button>
+          </div>
+          <div id="console-logs" class="console-box" role="log" aria-live="polite"></div>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
